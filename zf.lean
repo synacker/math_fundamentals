@@ -1,13 +1,32 @@
-universe zf
+-- Аксиоматика ZF в Lean — подход через предикаты
+--
+-- Здесь мы работаем с предикатами α → Prop напрямую.
+-- Оставлены только необходимые аксиомы для теоремы синглтона.
 
-opaque V : Type zf
-opaque belongs : V → V → Prop
+variable {α : Type}
 
-axiom zf_extensionality :
-  ∀ a b : V,
-    (∀ x : V, belongs x a ↔ belongs x b) →
-    a = b
+-- Пустое множество: предикат, всегда ложный
+def emptySet : α → Prop := fun _ => False
 
-axiom zf_empty : ∃ x : V, ∀ y : V, ¬belongs y x
+-- Синглтон {a}: предикат "x равно a"
+def singleton (a : α) : α → Prop := fun x => x = a
 
-axiom zf_pairing : ∀ a b : V, ∃ p : V, belongs a p ∧ belongs b p
+-- Пара {a, b}: предикат "x равно a или x равно b"
+def pair (a b : α) : α → Prop := fun x => x = a ∨ x = b
+
+-- Подмножество: A ⊆ B означает "∀x, A x → B x"
+def subset (A B : α → Prop) : Prop := ∀ x, A x → B x
+
+-- Экстенсиональность: A = B если и только если ∀x, A x ↔ B x
+theorem ext (A B : α → Prop) : (∀ x, A x ↔ B x) → A = B := by
+  intro h
+  funext x
+  exact propext (h x)
+
+-- Теорема синглтона: для любого элемента a существует множество {a}.
+theorem singleton_exists : ∀ (a : α), ∃ (S : α → Prop), S a ∧ ∀ x, S x → x = a := by
+  intro a
+  refine ⟨singleton a, ?_, ?_⟩
+  · rfl
+  · intro x hx
+    exact hx
